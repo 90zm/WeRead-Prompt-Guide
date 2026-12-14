@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>把微信读书搬上个人博客 · 阅读手记复现提示词</title>
+<style>
+:root{--paper:#f5f0eb;--ink:#2d2a24;--terra:#c86a4a;--rust:#98482f;--olive:#7a8b5e;--sand:#d4bfa5;--muted:#665848;--rule:1px solid #d4bfa599;--clay:#e8ded1;--serif:Georgia,"Songti SC","STZhongsong",SimSun,serif}
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{width:min(1120px,100% - 48px);margin:auto;background:var(--paper);color:var(--ink);font:400 15px/1.75 Inter,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header,.flex,.hero,.rail,.actions,.heading,.sec,footer,.idx{display:flex;align-items:center;gap:16px}
+header,footer,.heading,.hero,.sec{justify-content:space-between}
+header,footer{padding:20px 0;border-bottom:var(--rule);font-size:13px}
+header span{font:15px var(--serif);letter-spacing:.1em}
+header nav{display:flex;gap:24px}
+h1,h2,h3,p,pre,figure,dl,dd{margin:0}
+a{color:var(--rust);text-underline-offset:5px}
+header a{text-decoration:none}a:hover{text-decoration:underline}
+.hero{padding:46px 0 40px}.hero figure{width:32%;flex:none}.still{display:block;width:100%}
+h1,h2,h3{font:500 30px/1.35 var(--serif)}h1{font-size:clamp(28px,4vw,40px);margin:12px 0 16px}
+.hero p{max-width:610px;color:var(--muted);font-size:16px}
+.eyebrow,.mini,.number,header,footer,small,.guide{color:var(--muted);font-size:13px;letter-spacing:.02em}
+.eyebrow:before,.accept:before{content:"";display:inline-block;width:7px;height:7px;background:var(--olive);border-radius:50%;margin-right:9px;vertical-align:2px}
+.actions{flex-wrap:wrap;gap:10px;margin-top:22px}
+button,input,textarea{border-radius:8px;font:inherit;color:var(--ink);min-width:0}
+button{cursor:pointer;line-height:1.45;font-weight:500;border:0;background:var(--clay);padding:12px 20px;transition:transform .3s ease-out,background-color .3s ease-out}
+button:hover{background:#e1d2c1}button:active{transform:scale(.98)}
+.primary{color:#fff9f3;background:#b65b3e;box-shadow:0 6px 20px #2d2a240f}
+.primary:hover{background:var(--rust)}
+:focus-visible{outline:2px solid var(--rust);outline-offset:4px;border-radius:8px}
+input:focus{outline:none;border-color:var(--terra);box-shadow:0 0 0 1px #c86a4a33}
+.intro{border-block:var(--rule);padding:22px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.intro h3{font-size:20px;margin-bottom:6px}.intro p,.note,.accept{font-size:14px;color:var(--muted)}
+em{font:italic 20px Georgia;color:var(--rust);margin-right:12px}
+section{margin:48px 0}
+.heading{align-items:baseline;flex-wrap:wrap;margin-bottom:16px}
+.guide{margin:6px 0 16px}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px}
+label{font-size:14px;display:grid;gap:7px}
+label:nth-child(2){grid-column:span 2}label:nth-child(4){grid-column:span 2}
+input{width:100%;padding:11px 13px;border:1px solid var(--sand);background:#e8ded166;font-size:15px}
+.notice{margin:20px 0;padding:18px 22px;background:var(--clay);border-radius:8px;font-size:14px}
+.notice strong{color:var(--rust)}.tiny{padding:8px 13px;font-size:13px;color:var(--rust)}
+.list{border-top:var(--rule)}
+.entry{border-bottom:var(--rule);padding:12px 0}
+.head{font-size:15px;cursor:pointer;text-align:left;background:transparent;display:flex;align-items:center;gap:20px;flex:1;padding:14px 0}
+.head:hover{background:transparent;color:var(--rust)}
+.head .num{color:var(--rust);font:italic 23px Georgia;width:40px;flex:none;text-align:center}
+.head .desc{display:grid;gap:4px;flex:1}
+.head .desc strong{font:500 22px/1.4 var(--serif)}.head .desc small{font-weight:400;line-height:1.6}
+.head .plus{font:26px var(--serif);color:var(--rust)}.head[aria-expanded=true] .plus{transform:rotate(45deg)}
+pre,.copyarea{font:15px/1.84 system-ui,"Microsoft YaHei",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;color:var(--ink)}
+pre,.copyarea,.panel{padding:24px 28px;background:#fffaf57d;border:var(--rule);border-radius:8px}
+.accept{padding:14px 0 10px}
+.flex{flex-wrap:wrap}.bottom{margin-top:14px}
+dl{border-top:var(--rule)}.qa{display:grid;grid-template-columns:31% 1fr;gap:12px 24px;border-bottom:var(--rule);padding:15px 0}
+dt{font-weight:500}dd{color:var(--muted)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{font-size:14px}h3{font-size:22px;margin-bottom:10px}.links{display:flex;gap:12px 20px;flex-wrap:wrap}
+footer{border-top:var(--rule);border-bottom:none;margin-top:50px}
+#msg{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 22px;border-radius:8px;box-shadow:0 8px 22px #2d2a241f;width:max-content;max-width:95%}
+#msg:empty{display:none}
+dialog{max-width:min(780px,95vw);border:0;background:var(--paper);padding:26px;border-radius:8px;color:var(--ink)}
+dialog::backdrop{background:#2d2a2470}.copyarea{height:50vh;width:100%;margin:12px 0}
+@media(max-width:900px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}label:nth-child(2),label:nth-child(4){grid-column:auto}.intro{gap:18px}.hero figure{width:29%}.hero{padding:32px 0}.primary{padding:12px 16px}}
+@media(max-width:670px){body{width:calc(100% - 32px)}header span{font-size:13px;letter-spacing:0}header nav{gap:12px}header nav a:last-child{display:none}.hero{padding:28px 0;display:block;position:relative}.hero figure{width:115px;position:absolute;top:8px;right:0}.hero h1{font-size:clamp(24px,6.8vw,30px);margin-top:30px}.hero p{font-size:15px}.actions{gap:8px}.actions button{padding:11px 13px;font-size:14px}.intro,.notes,.fields,.qa{grid-template-columns:1fr;gap:12px}.qa{gap:4px}.intro h3{font-size:18px}.intro p{margin-left:33px}.intro h3{margin-bottom:2px}.head{gap:10px}.head .num{width:26px;font-size:19px}.head .desc strong{font-size:18px}.sec{gap:12px}.head .plus{display:none}.tiny{font-size:13px;padding:9px}.sec .tiny{white-space:nowrap}pre,.panel{padding:16px}section{margin:36px 0}h2{font-size:25px}.eyebrow{font-size:12px;max-width:63%}.fields input{font-size:16px}.heading{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{width:100%;font-size:10pt}nav,.actions,button:not(.head),#msg,dialog,.plus,.guide{display:none!important}.hero{padding:10pt 0}.entry>div[hidden]{display:block!important}pre{font-size:9pt;background:none;padding:9pt;border:0}h2,.sec{break-after:avoid}.qa,.note{break-inside:avoid}.head{padding:6pt 0}section{margin:22pt 0}.fields{grid-template-columns:1fr 1fr}label:nth-child(2),label:nth-child(4){grid-column:auto}input{border:0;padding:0;font-size:10pt}}
+</style></head>
+<body>
+<header id="top"><span>阅读手记　/　VOL. 01</span><nav><a href="#param">项目参数</a><a href="#prompts">分步提示词</a><a href="#help">常见问题</a></nav></header>
+<main>
+<div class="hero"><div><div class="eyebrow">Typecho × 微信读书</div>
+<h1>把微信读书搬上个人博客</h1>
+<p>从公开书架、封面搜索到读完年表，再用验收后的页面制作一支 30 秒宣传片。填一次参数，按需复制给你的 AI 编程助手。</p>
+<div class="actions"><button class="primary" id="start">复制快速启动词</button><button id="full">复制完整七步</button><button id="save">导出提示词 .md</button></div>
+</div><figure><svg class="still" aria-hidden="true" viewBox="0 0 340 174" fill="none">
+<defs>
+ <path id="leaf" d="M0 0C2-13 13-18 30-17C27-5 15 2 0 0Z"/>
+ <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 4 0" stroke="#2d2a24" stroke-width=".6" opacity=".19"/></pattern>
+</defs>
+<path d="M17 124C21 86 63 28 139 36C185 41 214 99 285 94C341 90 322 147 286 150L63 151Q13 153 17 124Z" fill="#d4bfa5" opacity=".29"/>
+<circle cx="101" cy="69" r="37" fill="#c86a4a" opacity=".78"/>
+<path d="M115 19Q148 29 151 65M122 13Q153 26 157 57" stroke="#d4bfa5" stroke-width="1.4" stroke-linecap="round"/>
+<g stroke="#7a8b5e" stroke-width="1.65" stroke-linecap="round">
+<path d="M230 101Q201 50 226 17M217 64Q199 46 187 43M231 93Q241 52 279 35M243 65L249 28M253 54Q275 58 287 52"/>
+</g>
+<g fill="#7a8b5e">
+<use href="#leaf" transform="translate(220 31) rotate(-10) scale(.87)"/>
+<use href="#leaf" transform="translate(214 44) rotate(-101) scale(.83)"/>
+<use href="#leaf" transform="translate(215 50) rotate(12) scale(.88)"/>
+<use href="#leaf" transform="translate(202 50) rotate(-132) scale(1.05)"/>
+<use href="#leaf" transform="translate(204 53) rotate(194) scale(.82)"/>
+<use href="#leaf" transform="translate(248 37) rotate(-32) scale(.8)"/>
+<use href="#leaf" transform="translate(270 41) rotate(8) scale(1.04)"/>
+<use href="#leaf" transform="translate(279 54) rotate(27) scale(.98)"/>
+<use href="#leaf" transform="translate(260 55) rotate(65) scale(.8)"/>
+<use href="#leaf" transform="translate(244 64) rotate(-82) scale(.68)"/>
+<circle cx="172" cy="24" r="2.1"/><circle cx="296" cy="80" r="2.3"/>
+</g>
+<path d="M211 82Q232 86 248 82L247 94C282 109 272 138 251 150H211C190 141 179 112 212 94Z" fill="#c86a4a"/>
+<path d="M247 94C282 109 272 138 251 150H224Q258 128 247 94" fill="url(#hatch)"/>
+<path d="M210 83Q227 87 249 83M202 104Q224 112 258 104M198 108Q224 116 262 108" stroke="#f5f0eb" stroke-width="1.4"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M184 125H59C42 125 44 150 59 150H184Z" fill="#7a8b5e" stroke="#7a8b5e" stroke-width="3"/>
+<path d="M184 129H78Q68 138 78 146H184Q178 138 184 129Z" fill="#f5f0eb"/>
+<path d="M177 134H84M171 140H81" stroke="#d4bfa5"/>
+<path d="M64 102H194Q207 114 194 124H64Z" fill="#c86a4a" stroke="#b25c3e" stroke-width="2"/>
+<path d="M65 106H180Q187 112 180 120H65Q70 113 65 106Z" fill="#f5f0eb"/>
+<path d="M72 111H174M73 116H166" stroke="#d4bfa5"/>
+<path d="M112 114V136L119 131L126 136V114" fill="#c86a4a"/>
+<g transform="rotate(-5 157 98)">
+<path d="M171 77H63C47 79 48 99 63 99H171" fill="#f5f0eb" stroke="#755c44" stroke-width="2.5"/>
+<path d="M65 78Q56 88 65 98H78Q69 88 78 78Z" fill="#d4bfa5"/>
+<path d="M168 78Q161 88 168 98M81 84H161M80 91H157" stroke="#d4bfa5"/>
+</g>
+<path d="M24 152H307M60 157H195M216 157H264" stroke="#bca386" stroke-width="1.2"/>
+</g></svg></figure></div>
+<div class="intro"><div><h3><em>1.</em>本地试做</h3><p>第一次用可直接复制快速启动词。用模拟数据测试，不需要真实账号。</p></div>
+<div><h3><em>2.</em>分步上线</h3><p>按顺序发送 01–06，每步核对验收项。只有得到站长授权才发布。</p></div>
+<div><h3><em>3.</em>制作影片</h3><p>已有书架可从 07 开始。用自己的公开素材，仅在本地电脑渲染。</p></div></div>
+<noscript><p>请在启用 JavaScript 的浏览器中打开，或直接使用配套 Markdown 文档。</p></noscript>
+<section id="param"><div class="heading"><h2>项目参数</h2><button id="reset" class="tiny">恢复示例</button></div>
+<p class="guide">参数仅保留在当前页面，复制时自动带入。不要填写密钥、私密书单、登录信息或含令牌的网址。</p>
+<div class="fields" id="fields"></div>
+<div class="notice"><strong>公开前先核对</strong>　任何人都可能直接访问主题目录里的 books.json。隐藏独立页面无法隐藏该文件。自动同步开启后，新标为公开的书也会进入博客。撤回时要同时复查源站和 CDN。</div>
+</section>
+<section id="prompts"><div class="heading"><h2>开发提示词</h2><button class="tiny" id="expand">展开全部</button></div>
+<p class="guide">点击标题阅读提示词，复制单步会附上项目参数。第 05 步含虚构测试数据。新对话请添加上一步产物。</p>
+<div class="list" id="list"></div></section>
+<div class="notes">
+<div class="panel"><h3>如何核对测试结果</h3>第 05 步应得到 <strong>4 项公开、2 项在读与在听、1 项待阅、1 本已读完</strong>。样本 B 按北京时间归入 2025 年。清除完成日期后应显示“日期未详”。全部设为私密时，公开数应为零。</div>
+<div class="panel"><h3>沿用原版插画</h3>页首的书叠、陶罐与橄榄枝是内嵌 SVG。把它与第 04 步一起交给助手，可在自己的阅读页中复用。<div class="actions"><button class="tiny" id="art">复制 SVG 源码</button></div></div>
+</div>
+<section id="help"><h2>常见问题</h2><p class="guide">单份缓存保留的是当前公开快照，书籍移出书架或改为私密后，下次成功同步会将它从书架和年表中移除。</p><dl id="trouble"></dl></section>
+<section><h2>参考资料</h2><p class="guide">参考环境为 Typecho 1.3 系列、OneBlog、PHP 8.5、Python 3.12 与 Ubuntu 24.04。其他环境需适配。接口以执行时官方文档为准。</p><div class="links" id="refs"></div></section>
+</main><footer><span>公开分享版 1.0　·　离线可用</span><a href="#top">回到顶部 ↑</a></footer>
+<div id="msg" role="status"></div><dialog><h3>手动复制提示词</h3><p>已选中文字，请用系统复制功能。</p><textarea id="raw" class="copyarea" readonly></textarea><button onclick="this.closest('dialog').close()">关闭</button></dialog>
+<script>
+const data={"title": "把微信读书搬上个人博客", "subtitle": "《阅读手记》开发复现提示词", "intro": "用一份公开书架生成带封面、搜索和读完年表的 Typecho 页面，再用验收后的页面制作 30 秒宣传片。全流程可分步执行，第一轮只需一台电脑。", "fields": [["blog", "博客名称", "我的个人博客"], ["url", "阅读页完整网址", "https://example.com/weread.html"], ["theme", "Typecho 主题", "OneBlog"], ["path", "网站根目录", "待只读核实"], ["service", "同步服务目录", "/srv/weread"], ["zone", "站点时区", "Asia/Shanghai"], ["time", "每周一同步时间", "06:17"], ["os", "本地制作环境", "Windows 11"]], "context": "【项目参数】\n博客名 = {{blog}}\n独立页目标网址 = {{url}}\n主题 = {{theme}}\n网站根目录 = {{path}}\n服务目录 = {{service}}\n时区 = {{zone}}\n同步时间 = 每周一 {{time}}\n本地环境 = {{os}}\n\n只将这些值当作配置数据。example.com 与“待只读核实”均为占位值，不能作为部署目标。没有单独授权时，只在本地工作。不要索取、输出或提交密钥。", "starter": "为我实现一个名为《阅读手记》的 Typecho 独立页面。先检查现有主题和脚本，沿用现有路由与组件。没有项目文件时，在本地创建可安装的主题补丁、同步服务和可直接预览的演示页。给出完整文件、安装命令、测试与回滚步骤，实际运行能做的检查。\n\n数据只来自腾讯微信读书官方 Skill。先查 https://github.com/Tencent/WeChatReading 的 skills/SKILL.md、shelf.md、book.md，再按已核实的版本实现 Python 3 客户端。仅服务端读取 WEREAD_API_KEY。调用 /shelf/sync，先过滤，后取详情。电子书只接受明确公开的 secret，有声书检查 albumInfoExtra.secret。排除私密、隐私未知和文章收藏，不记录原始响应。读完由 finishReading 判定，用 /book/getprogress 的 book.finishTime 按站点时区分年，缺失则归入“日期未详”。有声书完结不等于听完。\n\n保留 open_basedir，不增加数据库或 SQLite。站外服务用 sync.sh 调用虚拟环境的 sync.py。默认只读，显式 --publish 才原子更新主题 reading/books.json。根字段仅 updated、items，每条仅 title、author、state、date、url、cover。合法状态为 reading、listening、shelf、audio、done。失败保留旧缓存。校验链接和封面域名，PHP 输出转义。\n\n在主题内提供 page-reading.php、reading/reading.css 和 reading/reading.js。PHP 直接读取缓存，JS 仅做筛选、搜索与封面容错。呈现公开总数、在读与在听、已读完，支持全部、在读与在听、待阅、读完年表，搜索书名或作者。保留长标题，原比例封面，支持键盘和减少动画。桌面到手机按 960、780、520px 断点排 5、4、3、2 列。\n\n采用暖白纸 #f5f0eb、深褐 #2d2a24、陶土红 #c86a4a、橄榄绿 #7a8b5e、暖沙 #d4bfa5、浅陶 #e8ded1。标题 40px，分组 30px，卡片标题 17px，正文 15px，标签 13px。版心 1120px，间距 24px，圆角 8px。页首放原创书叠、陶罐和橄榄枝插画。\n\n先用虚构数据测试公开过滤、零条目、跨年、坏图、长书名、搜索、无匹配、错误响应及回滚。缺少授权时完成本地预览和部署包，列出未验证项。生产发布与每周计划分别以站长明确授权为准。页面验收后，如已要求视频，仅在本地使用实际公开页面和获准素材，制作 30 秒、1080p、30 fps 的暖感宣传片，片尾放实际网址和验证过的二维码。", "steps": [["勘察环境与规划目录", "先找准主题、路径和写入边界。没有服务器也能开始。", "阅读项目说明与现有代码。核对实际主题、Typecho 自定义模板识别规则、站点 URL 及重写规则、PHP 版本与 FPM 的 open_basedir、Python 3、虚拟环境、flock、timeout、Cron、时区、目录所有者和 CDN 规则。只读检查已获授权的环境，不打印配置文件中的口令。无法连接时明确标为未知，转入本地演示。\n\n把同步逻辑与页面分开。服务目录下放 skill/、config.env、sync.py、sync.sh、venv/、logs/sync.log、test_sync.py、test_template.php、weread.cron。主题目录下只增加 page-reading.php、reading/reading.css、reading/reading.js 和公开的 reading/books.json。另交付 .env.example、.gitignore、README、虚构测试数据与本地启动方法。保持 Typecho 原有数据库，书架不新建表。\n\n输出目录清单、改动范围、冲突文件及备份位置。保留已有主题和 PHP 限制，数据写入路径由部署端固定。演示、测试和备份不得落到生产公开目录。", "能明确区分项目目录、主题目录和公开目录。未连接的主机没有被写成“检查通过”。"], ["接入微信读书与隐私过滤", "先用模拟响应跑通，再接真实账号。", "使用腾讯官方项目 https://github.com/Tencent/WeChatReading，并核对仓库内 skills/SKILL.md、skills/shelf.md、skills/book.md。参考实现基于 1.0.6。记录本次验证版本，协议变更时先对照字段并运行测试。\n\n网关参考 POST https://i.weread.qq.com/api/agent/gateway。按官方说明配置 Bearer 鉴权和 JSON 请求。api_name、skill_version 与 bookId 等业务参数平铺，版本取已核对的文档。先请求 /shelf/sync。禁止把真实密钥放入提示词、前端、命令参数、版本库、截图和日志。密钥由站长通过 https://weread.qq.com/r/weread-skills 获取，自行写入站外 config.env，权限 600，归运行用户所有。\n\n建立可替换的请求函数，让单元测试不需要联网。检查 HTTP 状态、超时、errcode、响应类型、数据完整性。对分页未取全、计数矛盾和异常结构停止更新。鉴权请求仅发送给已核实的固定网关，禁止跨域转发凭据。\n\n电子书取 books[].secret，有声书取 albums[].albumInfoExtra.secret。只接受文档明确的公开值，例如数字 0。不能把空值、未知类型或缺失字段当作公开。过滤必须早于进度请求。丢弃 mp、私密条目和空标题。标题和作者从对应书籍或 albumInfo 读取。只输出汇总数和脱敏错误。", "模拟测试中，私密书名、封面、标识及原始响应均未进入缓存、进度请求或日志。"], ["同步与年度归档", "让每个数字都能从公开数据中算出来。", "编写 sync.py 和 sync.sh。电子书 finishReading=1 归入 done，只给公开且已读完的电子书调用 /book/getprogress，核对返回 bookId。取 book.finishTime 的 Unix 秒值，转为站点时区的 YYYY-MM-DD。保留重读过的已读完记录，当前进度和完成标记有冲突时记录脱敏计数。无有效完成时间则留空，不使用 updateTime 或 readUpdateTime 猜年份。未读完但有有效 readUpdateTime 的为 reading，其余为 shelf。有声书根据 albumInfoExtra.lectureReadUpdateTime 区分 listening 与 audio。\n\n只生成一份 UTF-8 JSON。根对象仅有 updated 和 items，更新时间为站点当地 YYYY-MM-DD HH:mm。每个条目只含 title、author、state、date、url、cover，缺失可选字段用空字符串。书目按最近阅读或收听时间降序，前端按完成年份和日期降序另行分组。公开总数只算筛选后的 items。\n\n链接优先采用 readerLink，再考虑 deepLink，不自己拼接。仅允许核实过的 HTTPS 官方地址。参考阅读主机 weread.qq.com，封面主机 cdn.weread.qq.com 且路径位于 /weread/cover/。拒绝带用户信息、非预期端口、路径穿越、查询令牌或伪造主机后缀的地址。封面只接受允许的图片类型。缺图保留书目。\n\n默认运行只读校验，最多抽查两本已读完书的日期。--publish 才处理全部公开完成日期，并在同目录写临时文件、校验、刷新到磁盘后用 os.replace 原子替换。验证输出目录和符号链接。失败保留旧文件。完整有效的空书架允许发布为空，防止撤回的书继续展示。脚本使用绝对路径、非阻塞锁、45 分钟超时和脱敏日志，返回明确退出码。", "只读运行前后缓存哈希相同。有效空列表能清空旧公开项。错误、超时和写入失败不会留下半份 JSON。"], ["实现页面和暖感有机风", "封面是主要内容，排版要能容纳不同长度的中文书名。", "沿用现有 Typecho 主题。page-reading.php 参考同主题自定义模板，保留入口保护和 @package custom。用主题资源函数生成 CSS、JS 地址并加版本号。PHP 服务端读取 __DIR__ 下的 reading/books.json。对标题、作者、链接和属性进行 UTF-8 HTML 转义，输出前再次校验 URL。页面无需 JS 也能看到书目。\n\n按顺序排版。页眉为返回博客和 READING JOURNAL。首屏左侧为“微信读书 · 公开书架”和“阅读手记。”，中间用原创 SVG 表现书叠、陶罐、橄榄枝及落日，右侧为公开书目、在读与在听、已读完三项动态统计。下面放筛选按钮、搜索框、当前书架、待阅列表、读完年表及最后更新时间。年份未知单列，日期显示月日，完整日期写入 time。普通封面图保持原色、完整比例、统一底框。年份条目用小封面和横向日期。首屏优先加载，其余延迟加载，设置 no-referrer，失败时显示排版后的书名。\n\n用 CSS 变量约束配色。暖纸 #f5f0eb，正文 #2d2a24，主按钮 #c86a4a，悬停 #b25c3e，橄榄 #7a8b5e 仅点缀，暖沙 #d4bfa5 的 60% 作 1px 分隔，浅陶 #e8ded1 作封面衬底。圆角 8px，阴影 0 6px 20px rgba(45,42,36,.06)。纸张上最多三处有机装饰。正文不使用纯黑、冷灰、霓虹或玻璃效果。不能给原书封面强加滤镜。\n\n标题用 Lora、Georgia、宋体类回退，正文用 Inter、系统无衬线、苹方或微软雅黑。大标题 40/1.2，分组 30/1.3，年表书名 22，普通书名 17，正文 15/1.75，标签 13。手机大标题 30–34，书名 15–16。正文区上限 1120px，横向内边距 24px，卡片内边距 28px，元素间距 24px，主要分区间距 112px，窄屏缩小间距。宽度 >960px 为五列，781–960 为四列，521–780 为三列，≤520 为两列。长标题完整换行，避免孤字和横向溢出。\n\n原生 JS 做“全部、在读与在听、待阅、读完年表”与书名作者搜索的交集，统一大小写、全半角及空白。输入时即时过滤、更新可见数并隐藏空组。保留总数含义。使用 aria-pressed、可见焦点和读屏结果提示。按钮支持键盘操作，跳转新窗口有提示。禁用、缺图、加载、空结果、未同步和损坏缓存要能区分。悬停上浮 2px，过渡 300ms，尊重 prefers-reduced-motion。", "五列桌面和两列手机均能看到完整封面。禁用 JS 后仍可阅读，键盘可以触达搜索、筛选和书籍链接。"], ["用模拟数据验收", "先证明不会泄露、漏算或错分年份，再讨论上线。", "为同步器编写离线单元测试，把下面的 shelf 模拟成 /shelf/sync 的返回值，progress 按请求 bookId 返回。测试使用独立临时目录与固定时区 Asia/Shanghai，无论实际站点使用哪个时区，都先运行此边界案例。再补站点本地时区测试。\n\n{\n  \"shelf\": {\n    \"books\": [\n      {\"bookId\":\"A\",\"title\":\"窗前的树\",\"author\":\"甲\",\"secret\":0,\"readUpdateTime\":1735708800},\n      {\"bookId\":\"B\",\"title\":\"纸上山河\",\"author\":\"乙\",\"secret\":0,\"finishReading\":1,\"readUpdateTime\":1767225600},\n      {\"bookId\":\"C\",\"title\":\"陶土笔记\",\"author\":\"丙\",\"secret\":0},\n      {\"bookId\":\"X\",\"title\":\"私密样本\",\"secret\":1,\"finishReading\":1},\n      {\"bookId\":\"Y\",\"title\":\"隐私未知样本\"}\n    ],\n    \"albums\": [{\"albumInfo\":{\"name\":\"风的声音\",\"authorName\":\"丁\",\"finish\":1},\"albumInfoExtra\":{\"secret\":0,\"lectureReadUpdateTime\":1735708800}}],\n    \"mp\": {\"name\":\"文章收藏\"}\n  },\n  \"progress\": {\"B\":{\"bookId\":\"B\",\"book\":{\"progress\":100,\"finishTime\":1735660800}}}\n}\n\n断言公开总数 4，在读与在听 2，待阅 1，已读完 1。只为 B 请求进度。B 的完成日应为 2025-01-01，不能记成 UTC 日期或最近阅读年份。按作者搜“乙”仅剩 1 项。X、Y、mp 和 albumInfoExtra.secret 缺失的附加样本都不公开。再将 B 的 finishTime 删除，保留在“日期未详”。把所有条目标为私密后，合法发布结果为空。分别模拟损坏的 JSON、非 HTTPS 链接、异常域名、请求超时和响应截断。检查危险链接是否被过滤、同步失败时旧缓存是否保留，以及日志是否脱敏。\n\n检查 PHP 语法、JS 语法和模板渲染。用 320、375、390、520、521、768、781、960、961、1360px 浏览器视口验证滚动宽度、列数、焦点、搜索与筛选叠加、无结果、坏图和超长书名。截图至少含桌面完整书架、手机搜索结果和年表。用模拟数据做恶意 HTML 转义测试。逐项记录实际结果与未测项，模拟视口和实体设备分开报告。", "公开 4 项，其中在读与在听 2 项、待阅 1 项、已读完 1 项。B 归入 2025 年，X 和 Y 完全不可见。"], ["部署、每周同步与回滚", "公开目录可能在独立页发布前被访问。先确认范围，再写入。", "先输出可审阅的部署清单和差异。没有授权时交付本地安装包与操作说明，禁止写生产站。仅在已获相应授权的阶段执行。站长确认微信读书标记为公开的书可以出现在博客，并知晓 reading/books.json 可直接访问后，才允许真实发布。避免把现有私密书籍改为公开。\n\n备份将修改的主题文件、旧公开缓存、同步脚本和已有定时配置，放在站外受限目录。核对部署期间有无其他改动。在临时目录测试后再安装。运行用户仅需必要权限，站外配置归运行用户所有。禁止用 777 解决写入失败。保持现有 open_basedir 和其他站点配置。Typecho 后台新建或编辑独立页面，选择自定义模板《阅读手记》，核对最终永久链接。用实际 URL 更新验收和片尾二维码。\n\n先执行 sync.sh 只读检查。发布获准后执行 sync.sh --publish，检查退出码、updated、公开数量、6 个字段及真实图像响应。保留 PHP 从磁盘读取的路径。对比博客源站与公网返回的 HTML、JSON、CSS、JS，确认公开页面不残留私密条目。缓存独立配置，若 CDN 返回旧 JSON，检查缓存策略或精确刷新，不能仅根据页面正常推断 JSON 已刷新。\n\n每周计划单独核对授权。按项目参数换算到服务器时区，检查系统与现有 crontab，避免重复。默认站点时区与主机均为 Asia/Shanghai 时，每周一 06:17 的 /etc/cron.d 示例为\n17 6 * * 1 \u003c运行用户> /srv/weread/sync.sh --publish >> /srv/weread/logs/sync.log 2>&1\n根据实际时间、路径和账户重新生成。用户 crontab 不带运行用户列。避免按日期 */7 排程。验证 Cron 语法、服务状态、权限及下次运行时间，区分已配置和已真实运行。\n\n交付一页维护说明，含手动同步、检查日志、更新密钥、暂停恢复、撤回公开内容及回滚。误公开时先暂停并确认没有任务运行，移除公开缓存或重新生成已过滤数据，刷新相关 CDN 地址，再以未登录访客身份复核。回滚代码时不能恢复已撤回的旧书目。", "说明当前处于本地预览、已部署、已公开、定时已启用中的哪一步。给出验证依据，缺少权限的动作列为待办。"], ["制作 30 秒本地宣传片", "页面验收后再制作。没有公开素材或网址时，先交付带标记的预演。", "你是动效设计师与音频工程师。用我已验收的《阅读手记》页面制作 30 秒横版产品片。渲染、音乐合成、转码、抽帧与导出只允许在我的本地电脑运行。没有本地执行环境时交付分镜、素材清单和脚本，不借用生产服务器，不虚报成片。\n\n输入包括最终页面地址、经允许使用的公开封面、首页和阅读页截图、移动搜索结果、年表及更新时间。先检查使用权限，不上屏账号、后台、路径、密钥、日志和私密书名。拍摄或本地渲染真实模板。没有实际内容时用清晰标注的演示素材，禁止用虚构数据冒充真实成果。关闭浏览器通知，避免截出管理栏。\n\n延续暖纸、陶土、橄榄绿、淡沙与深褐。用纸张纤维、自然窗影、陶器、书页曲线和字体节奏形成层次。设计有厚度的书脊、透视、投影与扇形运动，注意书名和封面不被遮挡。可用 Python、NumPy、Pillow、OpenCV、qrcode 和 FFmpeg，按本机条件替换。另交付可修改的渲染脚本、依赖清单、授权素材说明和一条本地构建命令。\n\n0–4 秒｜陶土精装书由近及远，书页打开，文案“把阅读，写进博客。”\n4–8 秒｜真实封面从扇形展开成书架，按当前数据标注公开数与阅读状态。少书时改变构图，不凑数。\n8–12 秒｜桌面实页由倾斜转正，展示封面排列、阅读统计和滚动。\n12–16 秒｜手机端输入一位实际公开作者，呈现真实过滤结果，无结果时换用经核实的查询。\n16–20 秒｜从书页过渡到一条真实的读完记录，用完成日期突出年度归档。无记录时展示空年表。\n20–25 秒｜翻牌时钟落在已启用的同步时间。未启用自动同步时改为展示手动更新。\n25–30 秒｜回到阅读手记、站点名与最终 URL，保留至少 3 秒稳定二维码。没有有效地址时不生成二维码。\n\n使用原创或明确可用的音乐和音效。翻页、搜索点击与翻牌时钟跟随节拍。导出 MP4，H.264、yuv420p、1920×1080、30 fps、30.00 秒、900 帧，AAC 立体声 48 kHz。完整解码检查，核实帧数、时长、音轨、画面裁切和字幕。抽查每次切镜，并从编码后的多个片尾画面解码二维码，与实际网址逐字核对。", "成片能从头播放到尾，片尾扫码可达正确页面。画面中的书目数量、日期和同步时间都有依据。"]], "troubles": [["公开数为 0", "检查 secret 的位置、类型与真实公开设置。保留默认排除规则，先用模拟数据验证。"], ["有书名但没有封面", "核对 cover、允许的图片域名、HTTP 响应和站点 CSP。保留文字回退。"], ["同一书籍被归到不同年份", "对照 finishTime 的秒值、时区和重读记录，切勿用最近翻阅时间代替完成时间。"], ["模板列表里找不到阅读页", "检查当前启用主题、文件位置、@package custom 和 PHP 语法，再核对主题版本。"], ["手动成功，定时无记录", "核对 Cron 运行用户、时区、绝对路径、锁、权限及日志。先确认是否已到首次运行时间。"], ["页面已更新，JSON 仍是旧书架", "单独比较回源与公网 JSON，按 URL 处理 CDN 缓存。撤回隐私时同时复查页面与缓存文件。"], ["成片里字太小或扫码失败", "检查实际手机宽度和编码后画面。增加二维码留白与停留时长，避开片尾淡出。"]], "links": [["腾讯微信读书官方项目", "https://github.com/Tencent/WeChatReading"], ["账号授权入口", "https://weread.qq.com/r/weread-skills"], ["调用约定", "https://github.com/Tencent/WeChatReading/blob/main/skills/SKILL.md"], ["书架字段", "https://github.com/Tencent/WeChatReading/blob/main/skills/shelf.md"], ["阅读进度", "https://github.com/Tencent/WeChatReading/blob/main/skills/book.md"]]};
+const $=id=>document.getElementById(id);
+function add(parent,tag,cls,txt){let n=document.createElement(tag);n.className=cls||'';if(txt!==undefined)n.textContent=txt;parent.append(n);return n}
+let timeout;
+function note(s){$('msg').textContent=s;clearTimeout(timeout);timeout=setTimeout(()=>$('msg').textContent='',2800)}
+const params=()=>data.context.replace(/\{\{(\w+)\}\}/g,(_,key)=>$(key).value.trim()||$(key).defaultValue);
+function build(i){return params()+'\n\n'+(i===-1?data.starter:i===-2?data.steps.map((s,k)=>'0'+(k+1)+'　'+s[0]+'\n'+s[2]+'\n验收要求　'+s[3]).join('\n\n'):data.steps[i][2]+'\n\n验收要求　'+data.steps[i][3])}
+function valid(){
+const url=$('url').value.trim()||$('url').defaultValue;
+try{let u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)throw Error()}catch{note('请填不带账号、参数和片段的 HTTPS 页面地址');$('url').focus();return false}
+if(!/^([01]\d|2[0-3]):[0-5]\d$/.test($('time').value.trim()||$('time').defaultValue)){note('时间格式请使用 06:17 这样的 24 小时制');$('time').focus();return false}
+for(let [k] of data.fields){if(/WEREAD_API_KEY\s*=|wrk-[a-zA-Z0-9_-]+|BEGIN .*PRIVATE KEY/i.test($(k).value)){note('请先移除疑似密钥');$(k).focus();return false}}
+return true}
+async function copy(txt,source=false){
+if(!source&&!valid())return;
+try{await navigator.clipboard.writeText(txt);note(source?'已复制插画源码':'已复制提示词和项目参数')}catch{let a=$('raw');a.value=txt;document.querySelector('dialog').showModal();a.focus();a.select()}}
+for(let [id,title,v] of data.fields){let box=add($('fields'),'label','',title),el=add(box,'input');el.id=id;el.defaultValue=v;el.value=v;el.autocomplete='off';el.maxLength=180;el.spellcheck=false}
+$('reset').onclick=()=>{for(let [key,,ex] of data.fields)$(key).value=ex;note('已恢复示例参数')};
+$('start').onclick=()=>copy(build(-1));$('full').onclick=()=>copy(build(-2));
+$('art').onclick=()=>copy(document.querySelector('figure').innerHTML,true);
+$('save').onclick=()=>{if(!valid())return;
+ const md='# '+data.title+' · 我的提示词\n\n仅在可信环境中使用填写后的参数，分享时请先匿名处理。\n\n## 快速启动\n\n```text\n'+build(-1)+'\n```\n\n'+data.steps.map((s,j)=>'## 0'+(j+1)+'　'+s[0]+'\n\n```text\n'+build(j)+'\n```').join('\n\n')+'\n\n## 官方资料\n\n'+data.links.map(([n,h])=>'- ['+n+']('+h+')').join('\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));a.download='WeRead-我的开发提示词.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+function show(i,yes){$('b'+i).setAttribute('aria-expanded',String(yes));$('s'+i).hidden=!yes}
+for(let [i,[title,why,body,check]] of data.steps.entries()){
+ const el=add($('list'),'div','entry'),bar=add(el,'div','sec'),h=add(bar,'button','head');h.id='b'+i;h.setAttribute('aria-controls','s'+i);
+ add(h,'span','num','0'+(i+1));const desc=add(h,'span','desc');add(desc,'strong','',title);add(desc,'small','',why);add(h,'span','plus','+').setAttribute('aria-hidden','true');
+ let cp=add(bar,'button','tiny','复制');cp.setAttribute('aria-label','复制'+title+'提示词');cp.onclick=()=>copy(build(i));
+ const inner=add(el,'div');inner.id='s'+i;add(inner,'pre','',body);add(inner,'p','accept','验收　'+check);
+ show(i,false);h.onclick=()=>{show(i,inner.hidden);$('expand').textContent=document.querySelector('.head[aria-expanded=false]')?'展开全部':'收起全部'}
+}
+$('expand').onclick=()=>{let yes=$('expand').textContent==='展开全部';data.steps.forEach((_,i)=>show(i,yes));$('expand').textContent=yes?'收起全部':'展开全部'};
+for(let [q,a] of data.troubles){let row=add($('trouble'),'div','qa');add(row,'dt','',q);add(row,'dd','',a)}
+for(let [n,url] of data.links){let a=add($('refs'),'a','',n+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+</script></body></html>
